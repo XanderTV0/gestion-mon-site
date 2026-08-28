@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Registre — Planning &amp; Gestion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1B2430;
+  --ink-soft:#4A5568;
+  --canvas:#EEF1F6;
+  --surface:#FFFFFF;
+  --surface-2:#F5F7FA;
+  --accent:#2F6F5E;
+  --accent-dark:#245A4C;
+  --accent-soft:#DCEAE6;
+  --warm:#D98E4A;
+  --warm-soft:#F6E6D3;
+  --danger:#C1503F;
+  --danger-soft:#F5E0DC;
+  --line:#DCE1E8;
+  --line-strong:#C3CBD6;
+  --radius:10px;
+  --shadow:0 1px 2px rgba(27,36,48,0.06), 0 6px 20px rgba(27,36,48,0.05);
+}
+*{box-sizing:border-box;}
+body{margin:0;}
+html,body{
+  height:100%;
+  background:var(--canvas);
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{
+  font-family:'Fraunces',serif;
+  font-weight:600;
+  margin:0;
+  letter-spacing:-0.01em;
+}
+.mono{font-family:'IBM Plex Mono',monospace;}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{font-family:'Inter',sans-serif;}
+::selection{background:var(--accent-soft);}
+
+/* ---------- App shell ---------- */
+#app{display:flex;min-height:100vh;}
+
+.sidebar{
+  width:230px;
+  flex-shrink:0;
+  background:var(--ink);
+  color:#EAEDF2;
+  display:flex;
+  flex-direction:column;
+  padding:26px 0 18px;
+  position:sticky;
+  top:0;
+  height:100vh;
+}
+.brand{
+  padding:0 22px 22px;
+  border-bottom:1px solid rgba(255,255,255,0.09);
+  margin-bottom:14px;
+}
+.brand .mark{
+  font-family:'Fraunces',serif;
+  font-size:22px;
+  font-weight:700;
+  color:#fff;
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+}
+.brand .mark span{color:var(--warm);}
+.brand .sub{
+  font-size:11px;
+  color:#9AA5B4;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  margin-top:4px;
+}
+nav.tabs{display:flex;flex-direction:column;padding:6px 12px;gap:2px;flex:1;}
+.tab-btn{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:10px 12px;
+  border-radius:8px;
+  border:none;
+  background:transparent;
+  color:#C7CFDA;
+  font-size:14px;
+  font-weight:500;
+  text-align:left;
+  transition:background .15s, color .15s;
+  position:relative;
+}
+.tab-btn .num{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  color:#7C879A;
+  width:16px;
+}
+.tab-btn:hover{background:rgba(255,255,255,0.06);color:#fff;}
+.tab-btn.active{background:var(--accent);color:#fff;}
+.tab-btn.active .num{color:rgba(255,255,255,0.75);}
+.sidebar-footer{
+  padding:14px 22px 0;
+  border-top:1px solid rgba(255,255,255,0.09);
+  font-size:11px;
+  color:#7C879A;
+  margin-top:10px;
+}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:22px 34px;
+  border-bottom:1px solid var(--line);
+  background:var(--surface);
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+.topbar h1{font-size:24px;}
+.topbar .today{
+  font-size:12.5px;
+  color:var(--ink-soft);
+  font-family:'IBM Plex Mono',monospace;
+  margin-top:3px;
+  text-transform:capitalize;
+}
+.content{padding:30px 34px 60px;max-width:1180px;width:100%;}
+
+/* ---------- Buttons ---------- */
+.btn{
+  border-radius:8px;
+  padding:9px 16px;
+  font-size:13.5px;
+  font-weight:600;
+  border:1px solid transparent;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  transition:transform .1s, box-shadow .15s, background .15s;
+}
+.btn:active{transform:scale(0.98);}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:var(--accent-dark);}
+.btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line-strong);}
+.btn-ghost:hover{border-color:var(--ink-soft);}
+.btn-danger{background:var(--surface);color:var(--danger);border-color:var(--danger-soft);}
+.btn-danger:hover{background:var(--danger-soft);}
+.btn-icon{padding:7px 9px;}
+.btn-sm{padding:6px 11px;font-size:12.5px;}
+
+/* ---------- Cards / stats ---------- */
+.grid{display:grid;gap:16px;}
+.stat-row{grid-template-columns:repeat(4,1fr);margin-bottom:26px;}
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+.stat-card{padding:18px 20px;}
+.stat-card .label{
+  font-size:11.5px;
+  text-transform:uppercase;
+  letter-spacing:0.05em;
+  color:var(--ink-soft);
+  font-weight:600;
+}
+.stat-card .value{
+  font-family:'Fraunces',serif;
+  font-size:30px;
+  font-weight:600;
+  margin-top:6px;
+}
+.stat-card .hint{font-size:12px;color:var(--ink-soft);margin-top:4px;}
+.accent-left{border-left:3px solid var(--accent);}
+.warm-left{border-left:3px solid var(--warm);}
+.danger-left{border-left:3px solid var(--danger);}
+
+.section-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin:34px 0 14px;
+}
+.section-title:first-child{margin-top:0;}
+.section-title h3{font-size:17px;}
+.eyebrow{
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:0.08em;
+  color:var(--accent);
+  font-weight:700;
+  margin-bottom:4px;
+}
+
+.panel{padding:20px 22px;}
+.empty{
+  text-align:center;
+  padding:44px 20px;
+  color:var(--ink-soft);
+  font-size:13.5px;
+}
+.empty .big{font-family:'Fraunces',serif;font-size:17px;color:var(--ink);margin-bottom:6px;}
+
+/* ---------- Lists / rows ---------- */
+.row-list{display:flex;flex-direction:column;}
+.item-row{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:13px 4px;
+  border-bottom:1px solid var(--line);
+}
+.item-row:last-child{border-bottom:none;}
+.item-row .datebox{
+  width:46px;
+  text-align:center;
+  flex-shrink:0;
+}
+.item-row .datebox .d{font-family:'Fraunces',serif;font-size:19px;font-weight:600;line-height:1;}
+.item-row .datebox .m{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-soft);text-transform:uppercase;margin-top:2px;}
+.item-row .body{flex:1;min-width:0;}
+.item-row .title{font-weight:600;font-size:14px;}
+.item-row .meta{font-size:12px;color:var(--ink-soft);margin-top:2px;font-family:'IBM Plex Mono',monospace;}
+.item-row .actions{display:flex;gap:6px;flex-shrink:0;}
+
+.tag{
+  display:inline-block;
+  font-size:11px;
+  font-weight:600;
+  padding:3px 9px;
+  border-radius:99px;
+  background:var(--accent-soft);
+  color:var(--accent-dark);
+  white-space:nowrap;
+}
+.tag.warm{background:var(--warm-soft);color:#8A5A22;}
+.tag.danger{background:var(--danger-soft);color:var(--danger);}
+.tag.grey{background:var(--surface-2);color:var(--ink-soft);}
+
+/* ---------- Table ---------- */
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{
+  text-align:left;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:0.05em;
+  color:var(--ink-soft);
+  padding:0 10px 10px;
+  border-bottom:1px solid var(--line-strong);
+  font-weight:600;
+}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+td.num{font-family:'IBM Plex Mono',monospace;}
+.table-wrap{overflow-x:auto;}
+.actions-cell{display:flex;gap:6px;justify-content:flex-end;}
+
+/* ---------- Forms / Modal ---------- */
+.overlay{
+  position:fixed;inset:0;background:rgba(27,36,48,0.45);
+  display:flex;align-items:flex-start;justify-content:center;
+  padding:5vh 20px;overflow-y:auto;z-index:50;
+}
+.modal{
+  background:var(--surface);
+  border-radius:12px;
+  width:100%;max-width:460px;
+  padding:26px 26px 22px;
+  box-shadow:0 20px 60px rgba(27,36,48,0.3);
+}
+.modal h3{margin-bottom:18px;font-size:19px;}
+.field{margin-bottom:14px;}
+.field label{
+  display:block;font-size:12px;font-weight:600;color:var(--ink-soft);
+  margin-bottom:6px;text-transform:uppercase;letter-spacing:0.03em;
+}
+.field input,.field select,.field textarea{
+  width:100%;padding:9px 11px;border:1px solid var(--line-strong);
+  border-radius:7px;font-size:13.5px;color:var(--ink);background:var(--surface);
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);
+}
+.field textarea{resize:vertical;min-height:64px;}
+.field-row{display:flex;gap:10px;}
+.field-row .field{flex:1;}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;}
+
+/* ---------- Calendar ---------- */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.cal-head .month-label{font-size:18px;text-transform:capitalize;}
+.cal-nav{display:flex;gap:6px;align-items:center;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+.cal-dow{font-size:10.5px;text-transform:uppercase;color:var(--ink-soft);text-align:center;font-weight:700;letter-spacing:0.04em;padding-bottom:4px;}
+.cal-day{
+  min-height:76px;background:var(--surface-2);border-radius:8px;padding:6px 7px;
+  border:1px solid transparent;cursor:pointer;transition:border-color .12s, background .12s;
+  display:flex;flex-direction:column;gap:4px;
+}
+.cal-day:hover{border-color:var(--line-strong);}
+.cal-day.other-month{opacity:0.35;}
+.cal-day.today{border-color:var(--warm);background:var(--warm-soft);}
+.cal-day.selected{border-color:var(--accent);background:var(--accent-soft);}
+.cal-day .num{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;}
+.cal-day .dots{display:flex;flex-wrap:wrap;gap:3px;}
+.cal-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);}
+.cal-dot.warm{background:var(--warm);}
+.cal-dot.danger{background:var(--danger);}
+
+.week-strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;}
+.week-strip .wcell{
+  flex-shrink:0;width:120px;background:var(--surface-2);border-radius:9px;padding:12px;
+  border:1px solid var(--line);
+}
+.week-strip .wcell.today{border-color:var(--warm);background:var(--warm-soft);}
+.week-strip .wcell .wd{font-size:11px;text-transform:uppercase;color:var(--ink-soft);font-weight:700;}
+.week-strip .wcell .wn{font-family:'Fraunces',serif;font-size:22px;font-weight:600;margin:2px 0 6px;}
+.week-strip .wcell .wev{font-size:11px;color:var(--ink-soft);}
+
+/* ---------- Filter bar ---------- */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center;}
+.filter-bar .search{
+  flex:1;min-width:180px;padding:9px 12px;border:1px solid var(--line-strong);
+  border-radius:8px;font-size:13.5px;
+}
+.filter-bar select{padding:9px 11px;border:1px solid var(--line-strong);border-radius:8px;font-size:13px;background:var(--surface);}
+
+/* ---------- Doc cards ---------- */
+.doc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;}
+.doc-card{padding:16px 17px;display:flex;flex-direction:column;gap:8px;}
+.doc-card .doc-title{font-weight:600;font-size:14.5px;}
+.doc-card .doc-content{font-size:12.5px;color:var(--ink-soft);line-height:1.5;max-height:60px;overflow:hidden;}
+.doc-card .doc-link{font-size:12px;color:var(--accent);word-break:break-all;}
+.doc-card .doc-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;border-top:1px solid var(--line);}
+
+/* ---------- View toggle ---------- */
+.view-toggle{display:flex;background:var(--surface-2);border-radius:8px;padding:3px;gap:2px;border:1px solid var(--line);}
+.vt-btn{border:none;background:transparent;padding:7px 14px;border-radius:6px;font-size:12.5px;font-weight:600;color:var(--ink-soft);}
+.vt-btn.active{background:var(--surface);color:var(--ink);box-shadow:var(--shadow);}
+.vt-btn:hover:not(.active){color:var(--ink);}
+
+/* ---------- Week / emploi du temps grid ---------- */
+.week-scroll{overflow-x:auto;}
+.week-inner{min-width:760px;display:flex;flex-direction:column;}
+.week-header-row{display:flex;}
+.week-body-row{display:flex;}
+.time-gutter{width:52px;flex-shrink:0;}
+.day-col-header{flex:1;min-width:92px;text-align:center;padding:6px 0 10px;border-bottom:2px solid var(--line-strong);cursor:pointer;transition:color .12s;}
+.day-col-header:hover{color:var(--accent);}
+.day-col-header.today .dch-num{color:var(--warm);}
+.dch-name{font-size:10.5px;text-transform:uppercase;color:var(--ink-soft);font-weight:700;letter-spacing:0.04em;}
+.dch-num{font-family:'Fraunces',serif;font-size:18px;font-weight:600;margin-top:2px;}
+.hour-label{font-size:10px;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;text-align:right;padding-right:8px;box-sizing:border-box;position:relative;top:-6px;}
+.day-col{
+  flex:1;min-width:92px;position:relative;border-left:1px solid var(--line);cursor:pointer;
+  background-image:repeating-linear-gradient(to bottom, var(--line) 0, var(--line) 1px, transparent 1px, transparent 48px);
+}
+.event-block{
+  position:absolute;border-radius:6px;padding:3px 6px;overflow:hidden;cursor:pointer;
+  transition:filter .1s, box-shadow .1s;box-shadow:0 1px 2px rgba(27,36,48,0.08);
+}
+.event-block:hover{filter:brightness(0.96);box-shadow:0 2px 6px rgba(27,36,48,0.15);}
+.eb-time{font-size:9.5px;opacity:0.8;color:var(--ink-soft);}
+.eb-title{font-weight:600;font-size:11px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);}
+
+/* ---------- Motifs manager ---------- */
+.motif-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);}
+.motif-row:last-child{border-bottom:none;}
+.motif-color-input{width:36px;height:32px;border:1px solid var(--line-strong);border-radius:6px;padding:2px;background:none;flex-shrink:0;}
+.motif-name-input{flex:1;border:1px solid transparent;border-radius:6px;padding:6px 8px;font-size:13.5px;background:transparent;color:var(--ink);}
+.motif-name-input:hover,.motif-name-input:focus{border-color:var(--line-strong);outline:none;background:var(--surface-2);}
+
+.hidden{display:none !important;}
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  background:var(--ink);color:#fff;padding:11px 20px;border-radius:8px;font-size:13px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.25);z-index:100;opacity:0;transition:opacity .2s, transform .2s;
+  pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-4px);}
+
+@media(max-width:880px){
+  .sidebar{width:70px;}
+  .sidebar .label-text{display:none;}
+  .brand .sub, .brand .mark span.full{display:none;}
+  .stat-row{grid-template-columns:repeat(2,1fr);}
+  .content{padding:22px 16px 50px;}
+  .topbar{padding:18px 16px;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">Le Registre<span>.</span></div>
+      <div class="sub">Studio &amp; opérations</div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab-btn active" data-tab="accueil"><span class="num">01</span><span class="label-text">Accueil</span></button>
+      <button class="tab-btn" data-tab="planning"><span class="num">02</span><span class="label-text">Planning</span></button>
+      <button class="tab-btn" data-tab="rh"><span class="num">03</span><span class="label-text">Ressources humaines</span></button>
+      <button class="tab-btn" data-tab="depenses"><span class="num">04</span><span class="label-text">Dépenses</span></button>
+      <button class="tab-btn" data-tab="conges"><span class="num">05</span><span class="label-text">Congés</span></button>
+      <button class="tab-btn" data-tab="documents"><span class="num">06</span><span class="label-text">Documents</span></button>
+    </nav>
+    <div class="sidebar-footer label-text">Données enregistrées automatiquement, propres à cet espace.</div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="page-title">Accueil</h1>
+        <div class="today" id="today-label"></div>
+      </div>
+      <button class="btn btn-primary" id="quick-add">+ Ajout rapide</button>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<div id="modal-root"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   STORAGE HELPERS
+============================================================ */
+const STORE_KEYS = {
+  planning: 'planning-events',
+  motifs: 'planning-motifs',
+  rh: 'rh-employes',
+  depenses: 'gestion-depenses',
+  conges: 'gestion-conges',
+  documents: 'gestion-documents'
+};
+const DEFAULT_MOTIFS = [
+  {nom:'Rendez-vous', couleur:'#2F6F5E'},
+  {nom:'Réunion', couleur:'#3B6FA0'},
+  {nom:'Tâche', couleur:'#8A5A22'},
+  {nom:'Rappel', couleur:'#D98E4A'},
+  {nom:'Personnel', couleur:'#7A5FB0'},
+  {nom:'Autre', couleur:'#6B7686'}
+];
+const HOUR_START = 7, HOUR_END = 21, ROW_H = 48;
+
+async function loadAll(key){
+  try{
+    const res = await window.storage.get(key, false);
+    return res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){
+    return [];
+  }
+}
+async function saveAll(key, arr){
+  try{
+    await window.storage.set(key, JSON.stringify(arr), false);
+    return true;
+  }catch(e){
+    console.error('Erreur de sauvegarde', e);
+    showToast("Erreur lors de l'enregistrement");
+    return false;
+  }
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+
+/* In-memory cache, hydrated on load */
+const DB = { planning:[], motifs:[], rh:[], depenses:[], conges:[], documents:[] };
+
+async function hydrate(){
+  const [p,mo,r,d,c,doc] = await Promise.all([
+    loadAll(STORE_KEYS.planning),
+    loadAll(STORE_KEYS.motifs),
+    loadAll(STORE_KEYS.rh),
+    loadAll(STORE_KEYS.depenses),
+    loadAll(STORE_KEYS.conges),
+    loadAll(STORE_KEYS.documents)
+  ]);
+  DB.planning = p; DB.motifs = mo; DB.rh = r; DB.depenses = d; DB.conges = c; DB.documents = doc;
+
+  if(!DB.motifs.length){
+    DB.motifs = DEFAULT_MOTIFS.map(m=>({id:uid(), nom:m.nom, couleur:m.couleur}));
+    await persist('motifs');
+  }
+
+  // Migration des anciens rendez-vous (categorie/heure -> motifId/heureDebut/heureFin)
+  let migrated = false;
+  DB.planning.forEach(e=>{
+    if(!e.motifId){
+      const match = DB.motifs.find(m=>m.nom===e.categorie);
+      e.motifId = match ? match.id : (DB.motifs[DB.motifs.length-1] ? DB.motifs[DB.motifs.length-1].id : '');
+      migrated = true;
+    }
+    if(!e.heureDebut){
+      e.heureDebut = e.heure || '09:00';
+      migrated = true;
+    }
+    if(!e.heureFin){
+      e.heureFin = addMinutesToTime(e.heureDebut, 60);
+      migrated = true;
+    }
+  });
+  if(migrated) await persist('planning');
+}
+
+async function persist(moduleKey){
+  await saveAll(STORE_KEYS[moduleKey], DB[moduleKey]);
+}
+
+/* ============================================================
+   UTILITIES
+============================================================ */
+const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const MOIS_ABR = ['JAN','FÉV','MAR','AVR','MAI','JUIN','JUIL','AOÛT','SEP','OCT','NOV','DÉC'];
+const JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const JOURS_ABR = ['D','L','M','M','J','V','S'];
+
+function fmtDateLong(iso){
+  if(!iso) return '';
+  const dt = new Date(iso+'T00:00:00');
+  return JOURS[dt.getDay()] + ' ' + dt.getDate() + ' ' + MOIS[dt.getMonth()] + ' ' + dt.getFullYear();
+}
+function todayISO(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function euros(n){
+  const v = Number(n)||0;
+  return v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' €';
+}
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function daysInMonth(y,m){return new Date(y,m+1,0).getDate();}
+function isoOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function parseHHMM(str){const p=(str||'09:00').split(':');return (parseInt(p[0],10)||0)*60+(parseInt(p[1],10)||0);}
+function minutesToHHMM(mins){const h=Math.floor(mins/60),m=mins%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');}
+function addMinutesToTime(str, add){let total=parseHHMM(str)+add;total=((total%1440)+1440)%1440;return minutesToHHMM(total);}
+function clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v));}
+function getWeekStart(iso){const d=new Date(iso+'T00:00:00');const day=d.getDay();const diff=(day===0?-6:1-day);d.setDate(d.getDate()+diff);return d;}
+function getMotif(id){return DB.motifs.find(m=>m.id===id) || {id:'', nom:'Sans motif', couleur:'#8C93A0'};}
+function hexToRgba(hex, alpha){
+  hex=(hex||'#8C93A0').replace('#','');
+  if(hex.length===3) hex=hex.split('').map(c=>c+c).join('');
+  const num=parseInt(hex,16)||0x8C93A0;
+  const r=(num>>16)&255,g=(num>>8)&255,b=num&255;
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+function shadeColor(hex, percent){
+  hex=(hex||'#8C93A0').replace('#','');
+  if(hex.length===3) hex=hex.split('').map(c=>c+c).join('');
+  const num=parseInt(hex,16)||0x8C93A0;
+  let r=(num>>16), g=(num>>8)&0x00FF, b=num&0x0000FF;
+  r=clamp(Math.round(r*(1+percent/100)),0,255);
+  g=clamp(Math.round(g*(1+percent/100)),0,255);
+  b=clamp(Math.round(b*(1+percent/100)),0,255);
+  return '#'+(0x1000000+r*0x10000+g*0x100+b).toString(16).slice(1);
+}
+function layoutDayEvents(evs){
+  const sorted = evs.slice().sort((a,b)=> a.startMin-b.startMin || a.endMin-b.endMin);
+  const colEnds = [];
+  sorted.forEach(e=>{
+    let placed=false;
+    for(let c=0;c<colEnds.length;c++){
+      if(colEnds[c] <= e.startMin){ e.col=c; colEnds[c]=e.endMin; placed=true; break; }
+    }
+    if(!placed){ e.col = colEnds.length; colEnds.push(e.endMin); }
+  });
+  const totalCols = colEnds.length || 1;
+  sorted.forEach(e=> e.totalCols = totalCols);
+  return sorted;
+}
+
+/* ============================================================
+   NAVIGATION
+============================================================ */
+let currentTab = 'accueil';
+const TAB_TITLES = {
+  accueil:'Accueil', planning:'Planning &amp; rendez-vous', rh:'Ressources humaines',
+  depenses:'Dépenses', conges:'Congés', documents:'Documents'
+};
+const RENDERERS = {}; // filled below
+
+document.getElementById('tabs').addEventListener('click', e=>{
+  const btn = e.target.closest('.tab-btn');
+  if(!btn) return;
+  goTab(btn.dataset.tab);
+});
+function goTab(tab){
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  document.getElementById('page-title').innerHTML = TAB_TITLES[tab];
+  RENDERERS[tab]();
+}
+
+document.getElementById('quick-add').addEventListener('click', ()=>{
+  const map = { accueil:'planning', planning:'planning', rh:'rh', depenses:'depenses', conges:'conges', documents:'documents' };
+  const target = map[currentTab] || 'planning';
+  if(currentTab==='accueil') goTab(target);
+  openFormFor(target);
+});
+
+/* ============================================================
+   MODAL / FORM ENGINE
+============================================================ */
+function closeModal(){
+  document.getElementById('modal-root').innerHTML = '';
+}
+
+function openModal(html){
+  document.getElementById('modal-root').innerHTML =
+    `<div class="overlay" id="overlay"><div class="modal">${html}</div></div>`;
+  document.getElementById('overlay').addEventListener('mousedown', e=>{
+    if(e.target.id==='overlay') closeModal();
+  });
+}
+
+/* ---------- PLANNING FORM ---------- */
+function openFormFor(moduleKey, id, presetDate, presetTime){
+  if(moduleKey==='planning') openPlanningForm(id, presetDate, presetTime);
+  if(moduleKey==='rh') openRhForm(id);
+  if(moduleKey==='depenses') openDepenseForm(id);
+  if(moduleKey==='conges') openCongeForm(id);
+  if(moduleKey==='documents') openDocForm(id);
+}
+
+function openPlanningForm(id, presetDate, presetTime){
+  const item = id ? DB.planning.find(e=>e.id===id) : null;
+  const defaultMotifId = item ? item.motifId : (DB.motifs[0] ? DB.motifs[0].id : '');
+  const motifOptions = DB.motifs.map(m=>
+    `<option value="${m.id}" ${defaultMotifId===m.id?'selected':''} style="color:${m.couleur};">● ${escapeHtml(m.nom)}</option>`
+  ).join('');
+  const startVal = item ? item.heureDebut : (presetTime||'09:00');
+  const endVal = item ? item.heureFin : addMinutesToTime(presetTime||'09:00',60);
+  openModal(`
+    <h3>${item?'Modifier le rendez-vous':'Nouveau rendez-vous'}</h3>
+    <form id="f-planning">
+      <div class="field"><label>Titre</label><input required name="titre" value="${escapeHtml(item?.titre||'')}" placeholder="Ex. Rendez-vous client Dupont"></div>
+      <div class="field-row">
+        <div class="field"><label>Date</label><input required type="date" name="date" value="${item?.date||presetDate||todayISO()}"></div>
+        <div class="field"><label>Motif</label><select name="motifId">${motifOptions}</select></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Début</label><input required type="time" name="heureDebut" value="${startVal}"></div>
+        <div class="field"><label>Fin</label><input required type="time" name="heureFin" value="${endVal}"></div>
+      </div>
+      <div class="field"><label>Lieu</label><input name="lieu" value="${escapeHtml(item?.lieu||'')}" placeholder="Optionnel"></div>
+      <div class="field"><label>Notes</label><textarea name="notes" placeholder="Détails, personnes présentes...">${escapeHtml(item?.notes||'')}</textarea></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+        <button type="submit" class="btn btn-primary">${item?'Enregistrer':'Ajouter'}</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('f-planning').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const hd = fd.get('heureDebut'), hf = fd.get('heureFin');
+    if(hf <= hd){ showToast("L'heure de fin doit être après l'heure de début"); return; }
+    const rec = {
+      id: item?item.id:uid(),
+      titre: fd.get('titre').trim(),
+      date: fd.get('date'),
+      motifId: fd.get('motifId'),
+      heureDebut: hd,
+      heureFin: hf,
+      lieu: fd.get('lieu').trim(),
+      notes: fd.get('notes').trim()
+    };
+    if(item){ Object.assign(item, rec); } else { DB.planning.push(rec); }
+    await persist('planning');
+    closeModal(); showToast(item?'Rendez-vous modifié':'Rendez-vous ajouté');
+    RENDERERS[currentTab]();
+  });
+}
+
+/* ---------- MOTIFS (couleurs) ---------- */
+function openMotifsManager(){
+  openModal(`
+    <h3>Motifs &amp; couleurs</h3>
+    <div id="motifs-list-wrap"></div>
+    <form id="f-motif-add" style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px;">
+      <div class="field-row">
+        <div class="field" style="flex:2;"><label>Nom du motif</label><input required name="nom" placeholder="Ex. Formation"></div>
+        <div class="field" style="flex:0 0 60px;"><label>Couleur</label><input type="color" name="couleur" value="#2F6F5E" class="motif-color-input"></div>
+      </div>
+      <div class="modal-actions" style="justify-content:flex-start;margin-top:0;">
+        <button type="submit" class="btn btn-primary btn-sm">+ Ajouter un motif</button>
+      </div>
+    </form>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" onclick="closeModal()">Fermer</button>
+    </div>
+  `);
+  renderMotifsList();
+  document.getElementById('f-motif-add').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const nom = fd.get('nom').trim();
+    if(!nom) return;
+    DB.motifs.push({id:uid(), nom, couleur: fd.get('couleur')});
+    await persist('motifs');
+    e.target.reset();
+    e.target.querySelector('input[name=couleur]').value = '#2F6F5E';
+    renderMotifsList();
+    RENDERERS[currentTab]();
+  });
+}
+function renderMotifsList(){
+  const wrap = document.getElementById('motifs-list-wrap');
+  if(!wrap) return;
+  wrap.innerHTML = DB.motifs.length ? DB.motifs.map(m=>`
+    <div class="motif-row">
+      <input type="color" class="motif-color-input motif-color" value="${m.couleur}" data-id="${m.id}">
+      <input type="text" class="motif-name-input" value="${escapeHtml(m.nom)}" data-id="${m.id}">
+      <button type="button" class="btn btn-danger btn-icon btn-sm motif-del" data-id="${m.id}" title="Supprimer">✕</button>
+    </div>
+  `).join('') : `<div class="empty" style="padding:16px 0;">Aucun motif pour l'instant.</div>`;
+
+  wrap.querySelectorAll('.motif-color').forEach(inp=>{
+    inp.addEventListener('input', async e=>{
+      const m = DB.motifs.find(x=>x.id===e.target.dataset.id);
+      if(m){ m.couleur = e.target.value; await persist('motifs'); RENDERERS[currentTab](); }
+    });
+  });
+  wrap.querySelectorAll('.motif-name-input').forEach(inp=>{
+    inp.addEventListener('change', async e=>{
+      const m = DB.motifs.find(x=>x.id===e.target.dataset.id);
+      if(m){ m.nom = e.target.value.trim() || m.nom; await persist('motifs'); RENDERERS[currentTab](); }
+    });
+  });
+  wrap.querySelectorAll('.motif-del').forEach(btn=>{
+    btn.addEventListener('click', async e=>{
+      if(DB.motifs.length<=1){ showToast('Il faut conserver au moins un motif'); return; }
+      const id = e.target.dataset.id;
+      if(!confirm('Supprimer ce motif ? Les rendez-vous existants le garderont en "Sans motif".')) return;
+      DB.motifs = DB.motifs.filter(x=>x.id!==id);
+      await persist('motifs');
+      renderMotifsList();
+      RENDERERS[currentTab]();
+    });
+  });
+}
+window.openMotifsManager = openMotifsManager;
+
+function openRhForm(id){
+  const item = id ? DB.rh.find(e=>e.id===id) : null;
+  openModal(`
+    <h3>${item?"Modifier l'employé":'Nouvel employé'}</h3>
+    <form id="f-rh">
+      <div class="field-row">
+        <div class="field"><label>Prénom</label><input required name="prenom" value="${escapeHtml(item?.prenom||'')}"></div>
+        <div class="field"><label>Nom</label><input required name="nom" value="${escapeHtml(item?.nom||'')}"></div>
+      </div>
+      <div class="field"><label>Poste</label><input name="poste" value="${escapeHtml(item?.poste||'')}" placeholder="Ex. Chargé de clientèle"></div>
+      <div class="field-row">
+        <div class="field"><label>Email</label><input type="email" name="email" value="${escapeHtml(item?.email||'')}"></div>
+        <div class="field"><label>Téléphone</label><input name="telephone" value="${escapeHtml(item?.telephone||'')}"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Date d'embauche</label><input type="date" name="dateEmbauche" value="${item?.dateEmbauche||''}"></div>
+        <div class="field"><label>Statut</label>
+          <select name="statut">
+            <option value="Actif" ${item?.statut==='Actif'?'selected':''}>Actif</option>
+            <option value="En congé" ${item?.statut==='En congé'?'selected':''}>En congé</option>
+            <option value="Inactif" ${item?.statut==='Inactif'?'selected':''}>Inactif</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Notes</label><textarea name="notes">${escapeHtml(item?.notes||'')}</textarea></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+        <button type="submit" class="btn btn-primary">${item?'Enregistrer':'Ajouter'}</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('f-rh').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const rec = {
+      id: item?item.id:uid(),
+      prenom: fd.get('prenom').trim(), nom: fd.get('nom').trim(),
+      poste: fd.get('poste').trim(), email: fd.get('email').trim(),
+      telephone: fd.get('telephone').trim(), dateEmbauche: fd.get('dateEmbauche'),
+      statut: fd.get('statut'), notes: fd.get('notes').trim()
+    };
+    if(item){ Object.assign(item, rec); } else { DB.rh.push(rec); }
+    await persist('rh');
+    closeModal(); showToast(item?'Employé modifié':'Employé ajouté');
+    RENDERERS[currentTab]();
+  });
+}
+
+function openDepenseForm(id){
+  const item = id ? DB.depenses.find(e=>e.id===id) : null;
+  openModal(`
+    <h3>${item?'Modifier la dépense':'Nouvelle dépense'}</h3>
+    <form id="f-dep">
+      <div class="field-row">
+        <div class="field"><label>Date</label><input required type="date" name="date" value="${item?.date||todayISO()}"></div>
+        <div class="field"><label>Montant (€)</label><input required type="number" step="0.01" name="montant" value="${item?.montant??''}"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Catégorie</label>
+          <select name="categorie">
+            <option ${item?.categorie==='Fournitures'?'selected':''}>Fournitures</option>
+            <option ${item?.categorie==='Déplacement'?'selected':''}>Déplacement</option>
+            <option ${item?.categorie==='Repas'?'selected':''}>Repas</option>
+            <option ${item?.categorie==='Logiciel'?'selected':''}>Logiciel</option>
+            <option ${item?.categorie==='Loyer / charges'?'selected':''}>Loyer / charges</option>
+            <option ${item?.categorie==='Autre'?'selected':''}>Autre</option>
+          </select>
+        </div>
+        <div class="field"><label>Statut</label>
+          <select name="statut">
+            <option value="En attente" ${item?.statut==='En attente'?'selected':''}>En attente</option>
+            <option value="Validée" ${item?.statut==='Validée'?'selected':''}>Validée</option>
+            <option value="Remboursée" ${item?.statut==='Remboursée'?'selected':''}>Remboursée</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Description</label><input name="description" value="${escapeHtml(item?.description||'')}" placeholder="Ex. Achat cartouches d'encre"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+        <button type="submit" class="btn btn-primary">${item?'Enregistrer':'Ajouter'}</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('f-dep').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const rec = {
+      id: item?item.id:uid(),
+      date: fd.get('date'), montant: parseFloat(fd.get('montant'))||0,
+      categorie: fd.get('categorie'), statut: fd.get('statut'),
+      description: fd.get('description').trim()
+    };
+    if(item){ Object.assign(item, rec); } else { DB.depenses.push(rec); }
+    await persist('depenses');
+    closeModal(); showToast(item?'Dépense modifiée':'Dépense ajoutée');
+    RENDERERS[currentTab]();
+  });
+}
+
+function openCongeForm(id){
+  const item = id ? DB.conges.find(e=>e.id===id) : null;
+  const empOptions = DB.rh.map(e=>`<option value="${e.id}" ${item?.employeId===e.id?'selected':''}>${escapeHtml(e.prenom+' '+e.nom)}</option>`).join('');
+  openModal(`
+    <h3>${item?'Modifier la demande':'Nouvelle demande de congé'}</h3>
+    <form id="f-conge">
+      <div class="field"><label>Employé</label>
+        <select name="employeId" ${DB.rh.length?'required':''}>
+          <option value="">— Sélectionner —</option>
+          ${empOptions}
+        </select>
+        ${!DB.rh.length?'<div style="font-size:11.5px;color:var(--ink-soft);margin-top:5px;">Ajoutez un employé dans l\'onglet RH pour le sélectionner ici.</div>':''}
+      </div>
+      <div class="field"><label>Nom (si non listé)</label><input name="employeNom" value="${escapeHtml(item?.employeNom||'')}" placeholder="Optionnel si sélectionné ci-dessus"></div>
+      <div class="field-row">
+        <div class="field"><label>Type</label>
+          <select name="type">
+            <option ${item?.type==='Congés payés'?'selected':''}>Congés payés</option>
+            <option ${item?.type==='RTT'?'selected':''}>RTT</option>
+            <option ${item?.type==='Maladie'?'selected':''}>Maladie</option>
+            <option ${item?.type==='Sans solde'?'selected':''}>Sans solde</option>
+            <option ${item?.type==='Autre'?'selected':''}>Autre</option>
+          </select>
+        </div>
+        <div class="field"><label>Statut</label>
+          <select name="statut">
+            <option value="En attente" ${item?.statut==='En attente'?'selected':''}>En attente</option>
+            <option value="Approuvé" ${item?.statut==='Approuvé'?'selected':''}>Approuvé</option>
+            <option value="Refusé" ${item?.statut==='Refusé'?'selected':''}>Refusé</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Date de début</label><input required type="date" name="dateDebut" value="${item?.dateDebut||todayISO()}"></div>
+        <div class="field"><label>Date de fin</label><input required type="date" name="dateFin" value="${item?.dateFin||todayISO()}"></div>
+      </div>
+      <div class="field"><label>Notes</label><textarea name="notes">${escapeHtml(item?.notes||'')}</textarea></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+        <button type="submit" class="btn btn-primary">${item?'Enregistrer':'Ajouter'}</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('f-conge').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const empId = fd.get('employeId');
+    const emp = DB.rh.find(x=>x.id===empId);
+    const rec = {
+      id: item?item.id:uid(),
+      employeId: empId||'', employeNom: emp?(emp.prenom+' '+emp.nom):fd.get('employeNom').trim(),
+      type: fd.get('type'), statut: fd.get('statut'),
+      dateDebut: fd.get('dateDebut'), dateFin: fd.get('dateFin'),
+      notes: fd.get('notes').trim()
+    };
+    if(item){ Object.assign(item, rec); } else { DB.conges.push(rec); }
+    await persist('conges');
+    closeModal(); showToast(item?'Demande modifiée':'Demande ajoutée');
+    RENDERERS[currentTab]();
+  });
+}
+
+function openDocForm(id){
+  const item = id ? DB.documents.find(e=>e.id===id) : null;
+  openModal(`
+    <h3>${item?'Modifier le document':'Nouveau document'}</h3>
+    <form id="f-doc">
+      <div class="field"><label>Titre</label><input required name="titre" value="${escapeHtml(item?.titre||'')}" placeholder="Ex. Contrat de prestation - Modèle"></div>
+      <div class="field-row">
+        <div class="field"><label>Catégorie</label>
+          <select name="categorie">
+            <option ${item?.categorie==='Contrat'?'selected':''}>Contrat</option>
+            <option ${item?.categorie==='Facture'?'selected':''}>Facture</option>
+            <option ${item?.categorie==='Procédure'?'selected':''}>Procédure</option>
+            <option ${item?.categorie==='RH'?'selected':''}>RH</option>
+            <option ${item?.categorie==='Autre'?'selected':''}>Autre</option>
+          </select>
+        </div>
+        <div class="field"><label>Date</label><input type="date" name="date" value="${item?.date||todayISO()}"></div>
+      </div>
+      <div class="field"><label>Lien (optionnel)</label><input name="lien" value="${escapeHtml(item?.lien||'')}" placeholder="https://..."></div>
+      <div class="field"><label>Contenu / notes</label><textarea name="contenu" placeholder="Résumé, texte du document, informations clés...">${escapeHtml(item?.contenu||'')}</textarea></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+        <button type="submit" class="btn btn-primary">${item?'Enregistrer':'Ajouter'}</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('f-doc').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const rec = {
+      id: item?item.id:uid(),
+      titre: fd.get('titre').trim(), categorie: fd.get('categorie'),
+      date: fd.get('date'), lien: fd.get('lien').trim(), contenu: fd.get('contenu').trim()
+    };
+    if(item){ Object.assign(item, rec); } else { DB.documents.push(rec); }
+    await persist('documents');
+    closeModal(); showToast(item?'Document modifié':'Document ajouté');
+    RENDERERS[currentTab]();
+  });
+}
+
+async function deleteRecord(moduleKey, id, label){
+  if(!confirm(`Supprimer ${label} ? Cette action est définitive.`)) return;
+  DB[moduleKey] = DB[moduleKey].filter(x=>x.id!==id);
+  await persist(moduleKey);
+  showToast('Supprimé');
+  RENDERERS[currentTab]();
+}
+window.deleteRecord = deleteRecord;
+window.openFormFor = openFormFor;
+window.closeModal = closeModal;
+
+/* ============================================================
+   RENDER: ACCUEIL
+============================================================ */
+RENDERERS.accueil = function(){
+  const t = todayISO();
+  const upcoming = DB.planning.filter(e=>e.date>=t).sort((a,b)=>(a.date+a.heureDebut).localeCompare(b.date+b.heureDebut)).slice(0,5);
+  const weekEnd = new Date(); weekEnd.setDate(weekEnd.getDate()+7);
+  const weekEndISO = weekEnd.toISOString().slice(0,10);
+  const rdvSemaine = DB.planning.filter(e=>e.date>=t && e.date<=weekEndISO).length;
+
+  const now = new Date();
+  const monthStart = now.toISOString().slice(0,7);
+  const depMois = DB.depenses.filter(d=>d.date && d.date.startsWith(monthStart)).reduce((s,d)=>s+d.montant,0);
+
+  const congesEnCours = DB.conges.filter(c=>c.statut==='Approuvé' && c.dateDebut<=t && c.dateFin>=t).length;
+  const congesAttente = DB.conges.filter(c=>c.statut==='En attente').length;
+
+  const docsCount = DB.documents.length;
+
+  // week strip
+  let strip = '';
+  for(let i=0;i<7;i++){
+    const d = new Date(); d.setDate(d.getDate()+i);
+    const iso = d.toISOString().slice(0,10);
+    const evs = DB.planning.filter(e=>e.date===iso);
+    const evDots = evs.slice(0,6).map(e=>`<span class="cal-dot" style="background:${getMotif(e.motifId).couleur}"></span>`).join('');
+    strip += `<div class="wcell ${iso===t?'today':''}">
+      <div class="wd">${JOURS[d.getDay()].slice(0,3)}</div>
+      <div class="wn">${d.getDate()}</div>
+      <div class="wev">${evs.length?`<div class="dots" style="margin-bottom:3px;">${evDots}</div>${evs.length} évènement${evs.length>1?'s':''}`:'—'}</div>
+    </div>`;
+  }
+
+  document.getElementById('content').innerHTML = `
+    <div class="grid stat-row">
+      <div class="card stat-card accent-left">
+        <div class="label">Rendez-vous — 7 jours</div>
+        <div class="value mono">${rdvSemaine}</div>
+        <div class="hint">à venir cette semaine</div>
+      </div>
+      <div class="card stat-card warm-left">
+        <div class="label">Dépenses du mois</div>
+        <div class="value mono">${euros(depMois)}</div>
+        <div class="hint">${DB.depenses.filter(d=>d.date&&d.date.startsWith(monthStart)).length} mouvement(s)</div>
+      </div>
+      <div class="card stat-card accent-left">
+        <div class="label">Congés en cours</div>
+        <div class="value mono">${congesEnCours}</div>
+        <div class="hint">${congesAttente} demande(s) en attente</div>
+      </div>
+      <div class="card stat-card danger-left">
+        <div class="label">Documents</div>
+        <div class="value mono">${docsCount}</div>
+        <div class="hint">dans le classeur</div>
+      </div>
+    </div>
+
+    <div class="eyebrow">Semaine en cours</div>
+    <div class="week-strip">${strip}</div>
+
+    <div class="section-title"><h3>Prochains rendez-vous</h3>
+      <button class="btn btn-ghost btn-sm" onclick="goTab('planning')">Voir le planning</button>
+    </div>
+    <div class="card panel">
+      ${upcoming.length ? `<div class="row-list">${upcoming.map(e=>rowPlanning(e)).join('')}</div>`
+        : emptyState('Rien de prévu', "Ajoutez votre premier rendez-vous depuis l'onglet Planning.")}
+    </div>
+
+    <div class="section-title"><h3>Congés en attente de réponse</h3>
+      <button class="btn btn-ghost btn-sm" onclick="goTab('conges')">Voir les congés</button>
+    </div>
+    <div class="card panel">
+      ${DB.conges.filter(c=>c.statut==='En attente').length ?
+        `<div class="row-list">${DB.conges.filter(c=>c.statut==='En attente').slice(0,5).map(rowConge).join('')}</div>`
+        : emptyState('Aucune demande en attente', 'Toutes les demandes de congé ont été traitées.')}
+    </div>
+  `;
+};
+
+function emptyState(title, sub){
+  return `<div class="empty"><div class="big">${title}</div><div>${sub}</div></div>`;
+}
+
+function rowPlanning(e){
+  const dt = new Date(e.date+'T00:00:00');
+  const m = getMotif(e.motifId);
+  return `<div class="item-row">
+    <div class="datebox"><div class="d">${dt.getDate()}</div><div class="m">${MOIS_ABR[dt.getMonth()]}</div></div>
+    <div class="body">
+      <div class="title">${escapeHtml(e.titre)}</div>
+      <div class="meta">${e.heureDebut||''}${e.heureFin?'–'+e.heureFin:''}${e.lieu?' · '+escapeHtml(e.lieu):''}</div>
+    </div>
+    <span class="tag" style="background:${hexToRgba(m.couleur,0.15)};color:${shadeColor(m.couleur,-30)};">${escapeHtml(m.nom)}</span>
+    <div class="actions">
+      <button class="btn btn-ghost btn-icon btn-sm" onclick="openFormFor('planning','${e.id}')" title="Modifier">✎</button>
+      <button class="btn btn-danger btn-icon btn-sm" onclick="deleteRecord('planning','${e.id}', 'ce rendez-vous')" title="Supprimer">✕</button>
+    </div>
+  </div>`;
+}
+function rowConge(c){
+  const statusClass = c.statut==='Approuvé'?'':c.statut==='Refusé'?'danger':'warm';
+  return `<div class="item-row">
+    <div class="body">
+      <div class="title">${escapeHtml(c.employeNom||'—')} · ${escapeHtml(c.type)}</div>
+      <div class="meta">${fmtDateLong(c.dateDebut)} → ${fmtDateLong(c.dateFin)}</div>
+    </div>
+    <span class="tag ${statusClass}">${escapeHtml(c.statut)}</span>
+    <div class="actions">
+      <button class="btn btn-ghost btn-icon btn-sm" onclick="openFormFor('conges','${c.id}')" title="Modifier">✎</button>
+      <button class="btn btn-danger btn-icon btn-sm" onclick="deleteRecord('conges','${c.id}', 'cette demande')" title="Supprimer">✕</button>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   RENDER: PLANNING
+============================================================ */
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let selectedDay = todayISO();
+let planningView = 'mois'; // 'mois' | 'semaine'
+
+RENDERERS.planning = function(){
+  const t = todayISO();
+  let viewBody = '', secondaryBody = '';
+
+  if(planningView==='mois'){
+    const first = new Date(calYear, calMonth, 1);
+    let startOffset = first.getDay(); // 0=Sun
+    const nDays = daysInMonth(calYear, calMonth);
+    const prevDays = daysInMonth(calYear, calMonth-1<0?11:calMonth-1);
+
+    let cells = '';
+    for(let i=0;i<startOffset;i++){
+      const dayNum = prevDays - startOffset + i + 1;
+      cells += `<div class="cal-day other-month"><div class="num">${dayNum}</div></div>`;
+    }
+    for(let d=1; d<=nDays; d++){
+      const iso = calYear+'-'+String(calMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      const evs = DB.planning.filter(e=>e.date===iso);
+      const dots = evs.slice(0,5).map(e=>`<span class="cal-dot" style="background:${getMotif(e.motifId).couleur}"></span>`).join('');
+      cells += `<div class="cal-day ${iso===t?'today':''} ${iso===selectedDay?'selected':''}" onclick="selectDay('${iso}')">
+        <div class="num">${d}</div><div class="dots">${dots}</div>
+      </div>`;
+    }
+    const totalCells = startOffset + nDays;
+    const trailing = (7 - (totalCells % 7)) % 7;
+    for(let i=1;i<=trailing;i++){
+      cells += `<div class="cal-day other-month"><div class="num">${i}</div></div>`;
+    }
+
+    viewBody = `
+      <div class="card panel" style="margin-bottom:22px;">
+        <div class="cal-head">
+          <h3 class="month-label">${MOIS[calMonth]} ${calYear}</h3>
+          <div class="cal-nav">
+            <button class="btn btn-ghost btn-icon btn-sm" onclick="changeMonth(-1)">←</button>
+            <button class="btn btn-ghost btn-sm" onclick="jumpToday()">Aujourd'hui</button>
+            <button class="btn btn-ghost btn-icon btn-sm" onclick="changeMonth(1)">→</button>
+          </div>
+        </div>
+        <div class="cal-grid">
+          ${JOURS_ABR.map(j=>`<div class="cal-dow">${j}</div>`).join('')}
+          ${cells}
+        </div>
+      </div>`;
+
+    const dayEvents = DB.planning.filter(e=>e.date===selectedDay).sort((a,b)=>(a.heureDebut||'').localeCompare(b.heureDebut||''));
+    const up = DB.planning.filter(e=>e.date>=t).sort((a,b)=>(a.date+a.heureDebut).localeCompare(b.date+b.heureDebut));
+
+    secondaryBody = `
+      <div class="section-title">
+        <h3>${fmtDateLong(selectedDay)}</h3>
+        <button class="btn btn-primary btn-sm" onclick="openFormFor('planning',null,'${selectedDay}')">+ Ajouter à cette date</button>
+      </div>
+      <div class="card panel">
+        ${dayEvents.length ? `<div class="row-list">${dayEvents.map(rowPlanningDetailed).join('')}</div>`
+          : emptyState('Rien ce jour-là', 'Ajoutez un rendez-vous pour cette date.')}
+      </div>
+      <div class="section-title"><h3>Tous les évènements à venir</h3></div>
+      <div class="card panel">
+        ${up.length ? `<div class="row-list">${up.map(rowPlanning).join('')}</div>` : emptyState('Aucun évènement à venir', 'Votre agenda est vide pour les prochains jours.')}
+      </div>
+    `;
+  } else {
+    const monday = getWeekStart(selectedDay);
+    const sunday = new Date(monday); sunday.setDate(monday.getDate()+6);
+    const sameMonth = monday.getMonth()===sunday.getMonth();
+    const label = sameMonth
+      ? `${monday.getDate()}–${sunday.getDate()} ${MOIS[sunday.getMonth()]} ${sunday.getFullYear()}`
+      : `${monday.getDate()} ${MOIS_ABR[monday.getMonth()]} – ${sunday.getDate()} ${MOIS_ABR[sunday.getMonth()]} ${sunday.getFullYear()}`;
+
+    viewBody = `
+      <div class="card panel" style="margin-bottom:22px;">
+        <div class="cal-head">
+          <h3 class="month-label" style="text-transform:none;">${label}</h3>
+          <div class="cal-nav">
+            <button class="btn btn-ghost btn-icon btn-sm" onclick="changeWeek(-7)">←</button>
+            <button class="btn btn-ghost btn-sm" onclick="jumpToday()">Aujourd'hui</button>
+            <button class="btn btn-ghost btn-icon btn-sm" onclick="changeWeek(7)">→</button>
+          </div>
+        </div>
+        <div class="week-scroll"><div class="week-inner">${renderWeekGridHtml()}</div></div>
+        <div style="margin-top:10px;font-size:11.5px;color:var(--ink-soft);">Astuce : cliquez sur une case libre de la grille pour créer un rendez-vous à cette heure.</div>
+      </div>`;
+  }
+
+  document.getElementById('content').innerHTML = `
+    <div class="section-title">
+      <div class="view-toggle">
+        <button class="vt-btn ${planningView==='mois'?'active':''}" onclick="setPlanningView('mois')">Vue mois</button>
+        <button class="vt-btn ${planningView==='semaine'?'active':''}" onclick="setPlanningView('semaine')">Emploi du temps</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost btn-sm" onclick="openMotifsManager()">🎨 Motifs</button>
+        <button class="btn btn-primary btn-sm" onclick="openFormFor('planning')">+ Nouveau rendez-vous</button>
+      </div>
+    </div>
+    ${viewBody}
+    ${secondaryBody}
+  `;
+};
+
+function renderWeekGridHtml(){
+  const monday = getWeekStart(selectedDay);
+  const days = [...Array(7)].map((_,i)=>{ const d=new Date(monday); d.setDate(monday.getDate()+i); return d; });
+  const t = todayISO();
+  const totalHeight = (HOUR_END-HOUR_START)*ROW_H;
+
+  const headerHtml = days.map(d=>{
+    const iso = isoOf(d);
+    return `<div class="day-col-header ${iso===t?'today':''}" onclick="jumpToDayFromWeek('${iso}')">
+      <div class="dch-name">${JOURS[d.getDay()].slice(0,3)}</div>
+      <div class="dch-num">${d.getDate()}</div>
+    </div>`;
+  }).join('');
+
+  const bodyHtml = days.map(d=>{
+    const iso = isoOf(d);
+    const dayEvents = DB.planning.filter(e=>e.date===iso).map(e=>({
+      ...e,
+      startMin: clamp(parseHHMM(e.heureDebut), HOUR_START*60, HOUR_END*60-15),
+      endMin: clamp(parseHHMM(e.heureFin), HOUR_START*60+15, HOUR_END*60)
+    })).filter(e=>e.endMin>e.startMin);
+    const laidOut = layoutDayEvents(dayEvents);
+    const blocks = laidOut.map(e=>{
+      const m = getMotif(e.motifId);
+      const top = (e.startMin-HOUR_START*60)/60*ROW_H;
+      const height = Math.max(22,(e.endMin-e.startMin)/60*ROW_H - 2);
+      const widthPct = 100/e.totalCols;
+      const leftPct = e.col*widthPct;
+      return `<div class="event-block" style="top:${top}px;height:${height}px;left:calc(${leftPct}% + 2px);width:calc(${widthPct}% - 4px);background:${hexToRgba(m.couleur,0.18)};border-left:3px solid ${m.couleur};"
+        onclick="event.stopPropagation();openFormFor('planning','${e.id}')" title="${escapeHtml(e.titre)} (${e.heureDebut}–${e.heureFin})">
+        <div class="eb-time mono">${e.heureDebut}–${e.heureFin}</div>
+        <div class="eb-title">${escapeHtml(e.titre)}</div>
+      </div>`;
+    }).join('');
+    return `<div class="day-col" style="height:${totalHeight}px;" onclick="handleGridClick(event,'${iso}')">${blocks}</div>`;
+  }).join('');
+
+  const hourLabels = [...Array(HOUR_END-HOUR_START)].map((_,i)=>
+    `<div class="hour-label" style="height:${ROW_H}px;">${String(HOUR_START+i).padStart(2,'0')}:00</div>`
+  ).join('');
+
+  return `
+    <div class="week-header-row"><div class="time-gutter"></div>${headerHtml}</div>
+    <div class="week-body-row"><div class="time-gutter">${hourLabels}</div>${bodyHtml}</div>
+  `;
+}
+
+function rowPlanningDetailed(e){
+  const m = getMotif(e.motifId);
+  return `<div class="item-row">
+    <div class="datebox"><div class="d mono" style="font-size:13px;">${e.heureDebut||'--:--'}<br><span style="font-size:10px;color:var(--ink-soft);">${e.heureFin||''}</span></div></div>
+    <div class="body">
+      <div class="title">${escapeHtml(e.titre)}</div>
+      <div class="meta">${e.lieu?escapeHtml(e.lieu):'Aucun lieu précisé'}${e.notes?' · '+escapeHtml(e.notes):''}</div>
+    </div>
+    <span class="tag" style="background:${hexToRgba(m.couleur,0.15)};color:${shadeColor(m.couleur,-30)};">${escapeHtml(m.nom)}</span>
+    <div class="actions">
+      <button class="btn btn-ghost btn-icon btn-sm" onclick="openFormFor('planning','${e.id}')" title="Modifier">✎</button>
+      <button class="btn btn-danger btn-icon btn-sm" onclick="deleteRecord('planning','${e.id}', 'ce rendez-vous')" title="Supprimer">✕</button>
+    </div>
+  </div>`;
+}
+
+window.selectDay = function(iso){ selectedDay = iso; RENDERERS.planning(); };
+window.changeMonth = function(delta){
+  calMonth += delta;
+  if(calMonth<0){calMonth=11;calYear--;}
+  if(calMonth>11){calMonth=0;calYear++;}
+  RENDERERS.planning();
+};
+window.jumpToday = function(){
+  const d = new Date(); calYear=d.getFullYear(); calMonth=d.getMonth(); selectedDay=todayISO();
+  RENDERERS.planning();
+};
+window.setPlanningView = function(v){ planningView = v; RENDERERS.planning(); };
+window.changeWeek = function(deltaDays){
+  const d = new Date(selectedDay+'T00:00:00');
+  d.setDate(d.getDate()+deltaDays);
+  selectedDay = isoOf(d);
+  RENDERERS.planning();
+};
+window.jumpToDayFromWeek = function(iso){ selectedDay = iso; planningView = 'mois'; RENDERERS.planning(); };
+window.handleGridClick = function(evt, iso){
+  if(evt.target.closest('.event-block')) return;
+  const col = evt.currentTarget;
+  const rect = col.getBoundingClientRect();
+  const y = evt.clientY - rect.top;
+  let minutesFromStart = Math.round(((y/ROW_H)*60)/15)*15;
+  let totalMin = clamp(HOUR_START*60 + minutesFromStart, HOUR_START*60, HOUR_END*60-30);
+  openFormFor('planning', null, iso, minutesToHHMM(totalMin));
+};
+
+/* ============================================================
+   RENDER: RH
+============================================================ */
+RENDERERS.rh = function(){
+  document.getElementById('content').innerHTML = `
+    <div class="section-title"><h3>Effectif — ${DB.rh.length} personne(s)</h3>
+      <button class="btn btn-primary btn-sm" onclick="openFormFor('rh')">+ Nouvel employé</button>
+    </div>
+    <div class="card panel">
+      ${DB.rh.length ? `<div class="table-wrap"><table>
+        <thead><tr><th>Nom</th><th>Poste</th><th>Contact</th><th>Embauché(e) le</th><th>Statut</th><th></th></tr></thead>
+        <tbody>
+          ${DB.rh.map(e=>`<tr>
+            <td><strong>${escapeHtml(e.prenom+' '+e.nom)}</strong></td>
+            <td>${escapeHtml(e.poste||'—')}</td>
+            <td>${escapeHtml(e.email||'')}${e.email&&e.telephone?'<br>':''}${escapeHtml(e.telephone||'')}</td>
+            <td class="num">${e.dateEmbauche?fmtDateLong(e.dateEmbauche):'—'}</td>
+            <td><span class="tag ${e.statut==='Actif'?'':e.statut==='Inactif'?'grey':'warm'}">${escapeHtml(e.statut||'Actif')}</span></td>
+            <td><div class="actions-cell">
+              <button class="btn btn-ghost btn-icon btn-sm" onclick="openFormFor('rh','${e.id}')">✎</button>
+              <button class="btn btn-danger btn-icon btn-sm" onclick="deleteRecord('rh','${e.id}', 'cet employé')">✕</button>
+            </div></td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div>` : emptyState('Aucun employé enregistré', "Ajoutez votre équipe pour suivre postes, contacts et statuts.")}
+    </div>
+  `;
+};
+
+/* ============================================================
+   RENDER: DÉPENSES
+============================================================ */
+let depFilterCat = 'toutes';
+RENDERERS.depenses = function(){
+  const total = DB.depenses.reduce((s,d)=>s+d.montant,0);
+  const enAttente = DB.depenses.filter(d=>d.statut==='En attente').reduce((s,d)=>s+d.montant,0);
+  const cats = ['toutes', ...new Set(DB.depenses.map(d=>d.categorie))];
+  const list = DB.depenses
+    .filter(d=>depFilterCat==='toutes' || d.categorie===depFilterCat)
+    .sort((a,b)=>b.date.localeCompare(a.date));
+
+  document.getElementById('content').innerHTML = `
+    <div class="grid stat-row" style="grid-template-columns:repeat(2,1fr);">
+      <div class="card stat-card accent-left">
+        <div class="label">Total enregistré</div>
+        <div class="value mono">${euros(total)}</div>
+        <div class="hint">${DB.depenses.length} dépense(s)</div>
+      </div>
+      <div class="card stat-card warm-left">
+        <div class="label">En attente de validation</div>
+        <div class="value mono">${euros(enAttente)}</div>
+        <div class="hint">${DB.depenses.filter(d=>d.statut==='En attente').length} dépense(s)</div>
+      </div>
+    </div>
+
+    <div class="section-title"><h3>Journal des dépenses</h3>
+      <button class="btn btn-primary btn-sm" onclick="openFormFor('depenses')">+ Nouvelle dépense</button>
+    </div>
+    <div class="filter-bar">
+      <select id="dep-cat-filter">${cats.map(c=>`<option value="${c}" ${c===depFilterCat?'selected':''}>${c==='toutes'?'Toutes les catégories':c}</option>`).join('')}</select>
+    </div>
+    <div class="card panel">
+      ${list.length ? `<div class="table-wrap"><table>
+        <thead><tr><th>Date</th><th>Description</th><th>Catégorie</th><th>Statut</th><th>Montant</th><th></th></tr></thead>
+        <tbody>
+        ${list.map(d=>`<tr>
+          <td class="num">${d.date?new Date(d.date+'T00:00:00').toLocaleDateString('fr-FR'):''}</td>
+          <td>${escapeHtml(d.description||'—')}</td>
+          <td><span class="tag grey">${escapeHtml(d.categorie)}</span></td>
+          <td><span class="tag ${d.statut==='Validée'?'':d.statut==='Remboursée'?'':'warm'}">${escapeHtml(d.statut)}</span></td>
+          <td class="num" style="font-weight:600;">${euros(d.montant)}</td>
+          <td><div class="actions-cell">
+            <button class="btn btn-ghost btn-icon btn-sm" onclick="openFormFor('depenses','${d.id}')">✎</button>
+            <button class="btn btn-danger btn-icon btn-sm" onclick="deleteRecord('depenses','${d.id}', 'cette dépense')">✕</button>
+          </div></td>
+        </tr>`).join('')}
+        </tbody>
+      </table></div>` : emptyState('Aucune dépense', "Enregistrez vos frais professionnels au fil de l'eau.")}
+    </div>
+  `;
+  document.getElementById('dep-cat-filter').addEventListener('change', e=>{
+    depFilterCat = e.target.value; RENDERERS.depenses();
+  });
+};
+
+/* ============================================================
+   RENDER: CONGÉS
+============================================================ */
+RENDERERS.conges = function(){
+  const t = todayISO();
+  const enAttente = DB.conges.filter(c=>c.statut==='En attente');
+  const approuves = DB.conges.filter(c=>c.statut==='Approuvé');
+  const sorted = [...DB.conges].sort((a,b)=>b.dateDebut.localeCompare(a.dateDebut));
+
+  document.getElementById('content').innerHTML = `
+    <div class="grid stat-row" style="grid-template-columns:repeat(3,1fr);">
+      <div class="card stat-card warm-left">
+        <div class="label">En attente</div>
+        <div class="value mono">${enAttente.length}</div>
+        <div class="hint">à traiter</div>
+      </div>
+      <div class="card stat-card accent-left">
+        <div class="label">Approuvés</div>
+        <div class="value mono">${approuves.length}</div>
+        <div class="hint">sur la période</div>
+      </div>
+      <div class="card stat-card danger-left">
+        <div class="label">En cours aujourd'hui</div>
+        <div class="value mono">${DB.conges.filter(c=>c.statut==='Approuvé'&&c.dateDebut<=t&&c.dateFin>=t).length}</div>
+        <div class="hint">absence(s) active(s)</div>
+      </div>
+    </div>
+
+    <div class="section-title"><h3>Demandes de congé</h3>
+      <button class="btn btn-primary btn-sm" onclick="openFormFor('conges')">+ Nouvelle demande</button>
+    </div>
+    <div class="card panel">
+      ${sorted.length ? `<div class="table-wrap"><table>
+        <thead><tr><th>Employé</th><th>Type</th><th>Début</th><th>Fin</th><th>Statut</th><th></th></tr></thead>
+        <tbody>
+        ${sorted.map(c=>`<tr>
+          <td><strong>${escapeHtml(c.employeNom||'—')}</strong></td>
+          <td>${escapeHtml(c.type)}</td>
+          <td class="num">${new Date(c.dateDebut+'T00:00:00').toLocaleDateString('fr-FR')}</td>
+          <td class="num">${new Date(c.dateFin+'T00:00:00').toLocaleDateString('fr-FR')}</td>
+          <td>
+            <select class="conge-status-select" data-id="${c.id}" style="border:1px solid var(--line-strong);border-radius:6px;padding:4px 6px;font-size:12px;">
+              <option value="En attente" ${c.statut==='En attente'?'selected':''}>En attente</option>
+              <option value="Approuvé" ${c.statut==='Approuvé'?'selected':''}>Approuvé</option>
+              <option value="Refusé" ${c.statut==='Refusé'?'selected':''}>Refusé</option>
+            </select>
+          </td>
+          <td><div class="actions-cell">
+            <button class="btn btn-ghost btn-icon btn-sm" onclick="openFormFor('conges','${c.id}')">✎</button>
+            <button class="btn btn-danger btn-icon btn-sm" onclick="deleteRecord('conges','${c.id}', 'cette demande')">✕</button>
+          </div></td>
+        </tr>`).join('')}
+        </tbody>
+      </table></div>` : emptyState('Aucune demande de congé', "Enregistrez les congés, RTT et absences de l'équipe.")}
+    </div>
+  `;
+  document.querySelectorAll('.conge-status-select').forEach(sel=>{
+    sel.addEventListener('change', async e=>{
+      const c = DB.conges.find(x=>x.id===e.target.dataset.id);
+      if(c){ c.statut = e.target.value; await persist('conges'); showToast('Statut mis à jour'); RENDERERS.conges(); }
+    });
+  });
+};
+
+/* ============================================================
+   RENDER: DOCUMENTS
+============================================================ */
+let docSearch = '';
+RENDERERS.documents = function(){
+  const list = DB.documents
+    .filter(d => !docSearch || (d.titre+d.contenu+d.categorie).toLowerCase().includes(docSearch.toLowerCase()))
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+
+  document.getElementById('content').innerHTML = `
+    <div class="section-title"><h3>Classeur documents — ${DB.documents.length}</h3>
+      <button class="btn btn-primary btn-sm" onclick="openFormFor('documents')">+ Nouveau document</button>
+    </div>
+    <div class="filter-bar">
+      <input class="search" id="doc-search" placeholder="Rechercher un document..." value="${escapeHtml(docSearch)}">
+    </div>
+    ${list.length ? `<div class="doc-grid">
+      ${list.map(d=>`<div class="card doc-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div class="doc-title">${escapeHtml(d.titre)}</div>
+          <span class="tag grey">${escapeHtml(d.categorie)}</span>
+        </div>
+        ${d.contenu?`<div class="doc-content">${escapeHtml(d.contenu)}</div>`:''}
+        ${d.lien?`<a class="doc-link" href="${escapeHtml(d.lien)}" target="_blank" rel="noopener">${escapeHtml(d.lien)}</a>`:''}
+        <div class="doc-foot">
+          <span class="mono" style="font-size:11px;color:var(--ink-soft);">${d.date?new Date(d.date+'T00:00:00').toLocaleDateString('fr-FR'):''}</span>
+          <div class="actions-cell">
+            <button class="btn btn-ghost btn-icon btn-sm" onclick="openFormFor('documents','${d.id}')">✎</button>
+            <button class="btn btn-danger btn-icon btn-sm" onclick="deleteRecord('documents','${d.id}', 'ce document')">✕</button>
+          </div>
+        </div>
+      </div>`).join('')}
+    </div>` : `<div class="card panel">${emptyState('Classeur vide', 'Ajoutez vos modèles, contrats et notes importantes.')}</div>`}
+  `;
+  document.getElementById('doc-search').addEventListener('input', e=>{
+    docSearch = e.target.value; RENDERERS.documents();
+  });
+};
+
+/* ============================================================
+   INIT
+============================================================ */
+window.goTab = goTab;
+async function init(){
+  const d = new Date();
+  document.getElementById('today-label').textContent =
+    JOURS[d.getDay()].charAt(0).toUpperCase()+JOURS[d.getDay()].slice(1) + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()] + ' ' + d.getFullYear();
+  document.getElementById('content').innerHTML = `<div class="empty">Chargement de votre espace...</div>`;
+  await hydrate();
+  goTab('accueil');
+}
+init();
+</script>
+</body>
+</html>
